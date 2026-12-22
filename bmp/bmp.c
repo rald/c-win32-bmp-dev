@@ -38,6 +38,8 @@
 #define MAX_BTN_META  32
 #define MAX_ICON_CACHE 64
 
+#define IDI_APP_ICON 101
+
 enum {
     IDC_THEME_BTN = 1001,
     IDC_POS_SLIDER,
@@ -2446,6 +2448,10 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
     wc.style = CS_HREDRAW | CS_VREDRAW;
     wc.lpfnWndProc = WndProc;
     wc.hInstance = hInstance;
+    wc.hIcon = LoadIconA(hInstance, MAKEINTRESOURCEA(IDI_APP_ICON));
+    if (!wc.hIcon) wc.hIcon = LoadIconA(NULL, IDI_APPLICATION);
+    wc.hIconSm = (HICON)LoadImageA(hInstance, MAKEINTRESOURCEA(IDI_APP_ICON), IMAGE_ICON, 16, 16, LR_DEFAULTCOLOR);
+    if (!wc.hIconSm) wc.hIconSm = wc.hIcon;
     wc.hCursor = LoadCursorA(NULL, IDC_ARROW);
     wc.lpszClassName = "BmpWin32PlayerClass";
     RegisterClassExA(&wc);
@@ -2460,6 +2466,9 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
         player_destroy(&player);
         return 1;
     }
+
+    SendMessageA(hwnd, WM_SETICON, ICON_BIG, (LPARAM)wc.hIcon);
+    SendMessageA(hwnd, WM_SETICON, ICON_SMALL, (LPARAM)wc.hIconSm);
 
     SetWindowTextA(hwnd, "BMP MP3 Player");
     ShowWindow(hwnd, nCmdShow);
